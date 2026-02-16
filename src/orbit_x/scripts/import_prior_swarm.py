@@ -17,7 +17,9 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from db.models import get_db_path, init_db, upsert_account, insert_edge
 
-A4_PATH = Path("/data/projects/social-graph-20260201-0145/research/graph-a4-structured-dataset.json")
+import os
+_ORBIT_X_HOME = Path(os.environ.get("ORBIT_X_HOME", str(Path.home() / ".orbit-x")))
+A4_PATH = _ORBIT_X_HOME / "data" / "graph-a4-structured-dataset.json"
 
 
 def main():
