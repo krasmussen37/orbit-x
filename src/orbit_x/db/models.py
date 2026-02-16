@@ -7,14 +7,13 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
+try:
+    from config import load_config
+except ImportError:
+    from orbit_x.config import load_config
+
 _PACKAGE_DIR = Path(__file__).parent
 SCHEMA_PATH = _PACKAGE_DIR / "schema.sql"
-
-# Runtime data lives outside the repo (cloneable pattern)
-ORBIT_X_HOME = Path(
-    os.environ.get("ORBIT_X_HOME", str(Path.home() / ".orbit-x"))
-).expanduser()
-DB_PATH = ORBIT_X_HOME / "db" / "social_graph.db"
 
 
 def _now() -> str:
@@ -22,8 +21,12 @@ def _now() -> str:
 
 
 def get_db_path() -> Path:
-    """Return the database path, allowing override via env var."""
-    return Path(os.environ.get("XSG_DB_PATH", str(DB_PATH)))
+    """Return the database path, allowing explicit env var override."""
+    override = os.environ.get("ORBIT_X_DB_PATH") or os.environ.get("XSG_DB_PATH")
+    if override:
+        return Path(override).expanduser()
+    cfg = load_config()
+    return Path(cfg["db_path"]).expanduser()
 
 
 def init_db(db_path: Path | None = None) -> sqlite3.Connection:

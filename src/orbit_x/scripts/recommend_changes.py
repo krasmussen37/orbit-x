@@ -17,12 +17,10 @@ import json
 import sys
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
 
-from db.models import get_db_path, init_db
-from scripts.graph_evolution import analyze_evolution
-from scripts.connective_value import score_connective_value
+from orbit_x.db.models import get_db_path, init_db
+from orbit_x.scripts.graph_evolution import analyze_evolution
+from orbit_x.scripts.connective_value import score_connective_value
 
 
 def generate_demotion_candidates(conn) -> list[dict]:

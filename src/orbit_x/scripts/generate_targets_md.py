@@ -18,15 +18,15 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
 
-from db.models import get_db_path, init_db
+ORBIT_X_HOME = Path(os.environ.get("ORBIT_X_HOME", str(Path.home() / ".orbit-x")))
+
+from orbit_x.db.models import get_db_path, init_db
 
 DEFAULT_OUTPUT = Path(
     os.environ.get(
         "ORBIT_X_TARGETS_MD",
-        str(PROJECT_ROOT / "data" / "ENGAGEMENT_TARGETS.md"),
+        str(ORBIT_X_HOME / "data" / "ENGAGEMENT_TARGETS.md"),
     )
 ).expanduser()
 

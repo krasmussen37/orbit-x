@@ -26,10 +26,8 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-PROJECT_ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(PROJECT_ROOT))
 
-from db.models import (
+from orbit_x.db.models import (
     get_db_path, init_db, get_t1_accounts, get_account_by_handle,
     get_pending_opportunities, get_latest_scores,
 )
@@ -216,7 +214,7 @@ async def recalc_tiers(req: RecalcRequest = RecalcRequest()):
     conn = init_db(db_path)
     try:
         # Run tier scoring on all accounts
-        from scripts.score_tiers import run_scoring
+        from orbit_x.scripts.score_tiers import run_scoring
         rows = conn.execute(
             "SELECT user_id, handle FROM accounts ORDER BY handle"
         ).fetchall()
@@ -224,7 +222,7 @@ async def recalc_tiers(req: RecalcRequest = RecalcRequest()):
         run_scoring(conn, accounts)
 
         # Extract T2
-        from scripts.extract_tiers import extract_t2, extract_t3
+        from orbit_x.scripts.extract_tiers import extract_t2, extract_t3
         t2 = extract_t2(conn, min_edges=req.min_edges)
         t3_count = 0
         if req.include_t3:
@@ -254,7 +252,7 @@ async def run_scoring(req: ScoringRequest = ScoringRequest()):
     db_path = get_db_path()
     conn = init_db(db_path)
     try:
-        from scripts.score_content import (
+        from orbit_x.scripts.score_content import (
             get_scoreable_tweets, score_corpus_lens, score_article_lens,
             score_ambient_lens, score_velocity_lens,
         )
@@ -286,8 +284,8 @@ async def run_scoring(req: ScoringRequest = ScoringRequest()):
                 lenses_run.append(lens)
 
         # Score opportunities
-        from scripts.score_opportunities import score_opportunity
-        from db.models import insert_opportunity
+        from orbit_x.scripts.score_opportunities import score_opportunity
+        from orbit_x.db.models import insert_opportunity
         for tw in tweets[:200]:
             result = score_opportunity(conn, tw)
             if result["score"] >= 20:

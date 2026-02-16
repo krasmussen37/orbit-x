@@ -7,7 +7,7 @@ Provides:
 - Metrics collector for per-stage counters
 
 Usage:
-    from src.logging_config import get_logger, PipelineTimer, metrics, retry_api_call
+    from orbit_x.logging_config import get_logger, PipelineTimer, metrics, retry_api_call
 
     log = get_logger("xsg.ingest")
     log.info("Starting ingestion", extra={"account": handle, "tier": "tier1"})
@@ -32,12 +32,17 @@ from pathlib import Path
 
 from pythonjsonlogger.json import JsonFormatter
 
+try:
+    from config import load_config
+except ImportError:
+    from orbit_x.config import load_config
+
 # --- Logging Setup ---
 
-ORBIT_X_HOME = Path(
-    os.environ.get("ORBIT_X_HOME", str(Path.home() / ".orbit-x"))
+_RUNTIME_CONFIG = load_config()
+LOG_DIR = Path(
+    os.environ.get("ORBIT_X_LOG_DIR", _RUNTIME_CONFIG["log_dir"])
 ).expanduser()
-LOG_DIR = ORBIT_X_HOME / "logs"
 LOG_FILE = LOG_DIR / "xsg.log"
 LOG_LEVEL = os.environ.get("XSG_LOG_LEVEL", "INFO").upper()
 

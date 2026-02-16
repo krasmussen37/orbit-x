@@ -15,15 +15,13 @@ import argparse
 import sys
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(PROJECT_ROOT))
 
-from db.models import get_db_path, init_db
+from orbit_x.db.models import get_db_path, init_db
 
 
 def cmd_ingest(args):
     """Ingest T1 timelines via SocialData."""
-    from scripts.ingest_timelines import main as ingest_main
+    from orbit_x.scripts.ingest_timelines import main as ingest_main
     # Rewrite sys.argv for the sub-script's argparse
     sys_args = []
     if args.handle:
@@ -37,13 +35,13 @@ def cmd_ingest(args):
 def cmd_seed(args):
     """Seed T1 accounts from master handle list."""
     sys.argv = ["ingest_timelines.py", "--seed"]
-    from scripts.ingest_timelines import main as ingest_main
+    from orbit_x.scripts.ingest_timelines import main as ingest_main
     ingest_main()
 
 
 def cmd_score(args):
     """Run tier scoring on accounts."""
-    from scripts.score_tiers import main as score_main
+    from orbit_x.scripts.score_tiers import main as score_main
     sys_args = []
     if args.handle:
         sys_args.extend(["--handle", args.handle])
@@ -59,7 +57,7 @@ def cmd_score(args):
 
 def cmd_voice(args):
     """Ingest user voice — Kyle's articles and tweets."""
-    from scripts.ingest_voice import main as voice_main
+    from orbit_x.scripts.ingest_voice import main as voice_main
     sys_args = []
     if args.articles_only:
         sys_args.append("--articles-only")
@@ -74,7 +72,7 @@ def cmd_opportunities(args):
     db_path = get_db_path()
     conn = init_db(db_path)
     try:
-        from db.models import get_pending_opportunities
+        from orbit_x.db.models import get_pending_opportunities
         opps = get_pending_opportunities(conn, limit=args.limit)
         if not opps:
             print("No pending engagement opportunities.")
@@ -94,7 +92,7 @@ def cmd_opportunities(args):
 
 def cmd_report(args):
     """Generate scored report across lenses."""
-    from scripts.format_output import format_full_report, format_lens_cli, format_lens_telegram
+    from orbit_x.scripts.format_output import format_full_report, format_lens_cli, format_lens_telegram
     db_path = get_db_path()
     conn = init_db(db_path)
     try:
@@ -112,7 +110,7 @@ def cmd_report(args):
 
 def cmd_enrich(args):
     """Enrich tweets with X API metrics."""
-    from scripts.enrich_metrics import main as enrich_main
+    from orbit_x.scripts.enrich_metrics import main as enrich_main
     sys_args = []
     if args.handle:
         sys_args.extend(["--handle", args.handle])
@@ -126,7 +124,7 @@ def cmd_enrich(args):
 
 def cmd_profiles(args):
     """Fetch profiles for stub accounts."""
-    from scripts.fetch_profiles import main as profiles_main
+    from orbit_x.scripts.fetch_profiles import main as profiles_main
     sys_args = []
     if args.tier:
         sys_args.extend(["--tier", args.tier])
@@ -138,7 +136,7 @@ def cmd_profiles(args):
 
 def cmd_tiers(args):
     """Extract T2/T3 accounts from engagement graph."""
-    from scripts.extract_tiers import main as tiers_main
+    from orbit_x.scripts.extract_tiers import main as tiers_main
     sys_args = []
     if args.include_t3:
         sys_args.append("--include-t3")
@@ -152,7 +150,7 @@ def cmd_tiers(args):
 
 def cmd_lenses(args):
     """Run four-lens scoring engine."""
-    from scripts.score_content import main as lenses_main
+    from orbit_x.scripts.score_content import main as lenses_main
     sys_args = []
     if args.lens:
         sys_args.extend(["--lens", args.lens])
@@ -168,7 +166,7 @@ def cmd_lenses(args):
 
 def cmd_recompute(args):
     """Recompute T2/T3 tiers after T1 changes."""
-    from scripts.recompute_tiers import main as recompute_main
+    from orbit_x.scripts.recompute_tiers import main as recompute_main
     sys_args = []
     if args.added:
         sys_args.extend(["--added"] + args.added)
@@ -184,7 +182,7 @@ def cmd_recompute(args):
 
 def cmd_grok_enrich(args):
     """Enrich top opportunities with Grok semantic context."""
-    from scripts.grok_enrich import main as grok_main
+    from orbit_x.scripts.grok_enrich import main as grok_main
     sys_args = []
     if args.top:
         sys_args.extend(["--top", str(args.top)])
@@ -198,7 +196,7 @@ def cmd_grok_enrich(args):
 
 def cmd_notify(args):
     """Send engagement opportunities to Telegram."""
-    from scripts.notify_telegram import main as notify_main
+    from orbit_x.scripts.notify_telegram import main as notify_main
     sys_args = []
     if args.top:
         sys_args.extend(["--top", str(args.top)])
@@ -212,7 +210,7 @@ def cmd_notify(args):
 
 def cmd_targets(args):
     """Generate ENGAGEMENT_TARGETS.md from database."""
-    from scripts.generate_targets_md import main as targets_main
+    from orbit_x.scripts.generate_targets_md import main as targets_main
     sys_args = []
     if args.output:
         sys_args.extend(["--output", str(args.output)])

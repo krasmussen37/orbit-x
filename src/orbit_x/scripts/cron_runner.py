@@ -18,15 +18,15 @@ Crontab (add via: crontab -e):
 """
 
 import json
+import os
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
 
-LOG_FILE = PROJECT_ROOT / "data" / "cron.log"
+ORBIT_X_HOME = Path(os.environ.get("ORBIT_X_HOME", str(Path.home() / ".orbit-x")))
+LOG_FILE = ORBIT_X_HOME / "data" / "cron.log"
 
 
 def log(msg: str):
@@ -41,7 +41,7 @@ def run_ingest():
     log("Starting T1 timeline ingestion...")
     start = time.time()
 
-    from db.models import init_db, get_db_path
+    from orbit_x.db.models import init_db, get_db_path
     conn = init_db(get_db_path())
 
     try:
@@ -60,7 +60,7 @@ def run_ingest():
 
     # Run ingestion via the main CLI
     try:
-        from scripts.ingest_timelines import main as ingest_main
+        from orbit_x.scripts.ingest_timelines import main as ingest_main
         sys.argv = ["ingest_timelines.py", "--max-pages", "3"]
         ingest_main()
     except SystemExit:
@@ -79,7 +79,7 @@ def run_scoring():
     log("Starting full scoring pipeline...")
     start = time.time()
 
-    from db.models import init_db, get_db_path
+    from orbit_x.db.models import init_db, get_db_path
     conn = init_db(get_db_path())
 
     try:
@@ -98,7 +98,7 @@ def run_scoring():
     # Step 1: Ingest user voice (articles + tweets)
     log("Step 1/3: Ingesting user voice...")
     try:
-        from scripts.ingest_voice import main as voice_main
+        from orbit_x.scripts.ingest_voice import main as voice_main
         sys.argv = ["ingest_voice.py"]
         voice_main()
     except SystemExit:
@@ -109,7 +109,7 @@ def run_scoring():
     # Step 2: Run tier scoring
     log("Step 2/3: Running tier scoring...")
     try:
-        from scripts.score_tiers import main as score_main
+        from orbit_x.scripts.score_tiers import main as score_main
         sys.argv = ["score_tiers.py", "--all"]
         score_main()
     except SystemExit:
@@ -120,7 +120,7 @@ def run_scoring():
     # Step 3: Run four-lens content scoring
     log("Step 3/3: Running four-lens scoring...")
     try:
-        from scripts.score_content import main as content_main
+        from orbit_x.scripts.score_content import main as content_main
         sys.argv = ["score_content.py"]
         content_main()
     except SystemExit:
@@ -139,7 +139,7 @@ def main():
         return
 
     # Ensure data directory exists for logs
-    (PROJECT_ROOT / "data").mkdir(exist_ok=True)
+    (ORBIT_X_HOME / "data").mkdir(exist_ok=True)
 
     mode = sys.argv[1]
 

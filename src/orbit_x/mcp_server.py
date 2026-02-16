@@ -18,26 +18,24 @@ import sys
 from pathlib import Path
 
 # Add package root to path for imports
-PROJECT_ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(PROJECT_ROOT))
 
 from fastmcp import FastMCP
-from db.models import (
+from orbit_x.db.models import (
     get_db_path,
     init_db,
     get_t1_accounts,
     get_pending_opportunities,
     get_latest_scores,
 )
-from scripts.score_content import (
+from orbit_x.scripts.score_content import (
     get_scoreable_tweets,
     score_corpus_lens,
     score_article_lens,
     score_ambient_lens,
     score_velocity_lens,
 )
-from scripts.score_tiers import run_scoring, score_account
-from scripts.extract_tiers import extract_t2, extract_t3
+from orbit_x.scripts.score_tiers import run_scoring, score_account
+from orbit_x.scripts.extract_tiers import extract_t2, extract_t3
 
 mcp = FastMCP("X Social Graph Engine")
 
@@ -387,7 +385,7 @@ def enrich_with_grok(limit: int = 5, min_score: float = 20.0, dry_run: bool = Tr
         db_path = get_db_path()
         conn = init_db(db_path)
 
-        from scripts.grok_enrich import (
+        from orbit_x.scripts.grok_enrich import (
             get_top_opportunities, get_user_voice_summary,
             enrich_opportunity, update_opportunity, get_xai_api_key,
         )

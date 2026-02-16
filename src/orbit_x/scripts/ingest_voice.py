@@ -24,12 +24,10 @@ from pathlib import Path
 
 import requests
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
+from orbit_x.config import get_data_dir
+from orbit_x.db.models import get_db_path, init_db
 
-from db.models import get_db_path, init_db
-
-DEFAULT_ARTICLES_DIR = PROJECT_ROOT / "data" / "articles"
+DEFAULT_ARTICLES_DIR = get_data_dir() / "articles"
 ARTICLES_DIR = Path(
     os.environ.get("ORBIT_X_ARTICLES_DIR", str(DEFAULT_ARTICLES_DIR))
 ).expanduser()

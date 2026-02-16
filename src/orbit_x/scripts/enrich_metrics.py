@@ -20,10 +20,8 @@ from pathlib import Path
 
 import requests
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
 
-from db.models import get_db_path, init_db, get_account_by_handle
+from orbit_x.db.models import get_db_path, init_db, get_account_by_handle
 
 # X API v2 config
 X_API_BASE = "https://api.twitter.com/2"

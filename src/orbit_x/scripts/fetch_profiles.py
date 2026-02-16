@@ -20,10 +20,8 @@ from pathlib import Path
 
 import requests
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
 
-from db.models import get_db_path, init_db, upsert_account
+from orbit_x.db.models import get_db_path, init_db, upsert_account
 
 API_BASE = "https://api.socialdata.tools"
 BWS_SECRET_ID = "8ab24ac6-4fea-42a2-afa8-b3e100efa8e2"

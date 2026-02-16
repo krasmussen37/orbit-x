@@ -26,15 +26,13 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
 
-from db.models import (
+from orbit_x.db.models import (
     get_db_path, init_db, get_t1_accounts, get_account_by_handle,
     start_scan, finish_scan, upsert_account,
 )
-from scripts.extract_tiers import extract_t2, extract_t3
-from scripts.score_tiers import run_scoring
+from orbit_x.scripts.extract_tiers import extract_t2, extract_t3
+from orbit_x.scripts.score_tiers import run_scoring
 
 
 def get_last_recompute_t1(conn) -> set[str]:
