@@ -11,9 +11,9 @@ Endpoints:
     GET  /api/v1/health          — Health check
 
 Usage:
-    uvicorn src.api:app --host 0.0.0.0 --port 8042 --reload
+    uvicorn orbit_x.api:app --host 0.0.0.0 --port 8042 --reload
     # or
-    python src/api.py
+    python -m orbit_x.api
 """
 
 import json
@@ -23,7 +23,6 @@ from typing import Optional
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-
 
 from orbit_x.db.models import (
     get_db_path, init_db, get_t1_accounts, get_account_by_handle,

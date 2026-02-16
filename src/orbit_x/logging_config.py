@@ -32,10 +32,7 @@ from pathlib import Path
 
 from pythonjsonlogger.json import JsonFormatter
 
-try:
-    from config import load_config
-except ImportError:
-    from orbit_x.config import load_config
+from orbit_x.config import load_config
 
 # --- Logging Setup ---
 

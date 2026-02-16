@@ -11,8 +11,9 @@ Tools:
 - graph_status: Get database health and stats
 
 Usage:
-    python src/mcp_server.py
+    python -m orbit_x.mcp_server
 """
+
 from fastmcp import FastMCP
 from orbit_x.db.models import (
     get_db_path,

@@ -7,10 +7,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-try:
-    from config import load_config
-except ImportError:
-    from orbit_x.config import load_config
+from orbit_x.config import load_config
 
 _PACKAGE_DIR = Path(__file__).parent
 SCHEMA_PATH = _PACKAGE_DIR / "schema.sql"

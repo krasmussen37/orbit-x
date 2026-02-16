@@ -2,16 +2,12 @@
 """Tests for the four-lens scoring engine."""
 
 import json
-import sys
 import tempfile
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent / "src" / "orbit_x"
-sys.path.insert(0, str(PROJECT_ROOT))
-
-from db.models import init_db
-from scripts.score_content import (
+from orbit_x.db.models import init_db
+from orbit_x.scripts.score_content import (
     tokenize, compute_tfidf, cosine_similarity,
     score_corpus_lens, score_article_lens, score_ambient_lens,
     score_velocity_lens, get_scoreable_tweets,
