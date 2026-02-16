@@ -1,0 +1,36 @@
+# Runtime data (lives in ~/.orbit-x/)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.bak
+
+# Logs
+logs/
+*.log
+
+# Environment / secrets
+.env
+.env.*
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Data
+data/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

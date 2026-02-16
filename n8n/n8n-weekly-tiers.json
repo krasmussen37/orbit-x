@@ -1,0 +1,93 @@
+{
+  "name": "XSG Weekly Tier Recomputation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 20 * * 0"
+            }
+          ]
+        }
+      },
+      "id": "cron-trigger",
+      "name": "Sunday 8pm CT",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8042/api/v1/tiers/recalc",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "include_t3", "value": "true" },
+            { "name": "min_edges", "value": "2" }
+          ]
+        },
+        "options": { "timeout": 180000 }
+      },
+      "id": "recalc-tiers",
+      "name": "Recalc Tiers",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:8042/api/v1/tiers"
+      },
+      "id": "get-tiers",
+      "name": "Get Current Tiers",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const recalc = $('Recalc Tiers').first().json;\nconst tiers = $('Get Current Tiers').first().json;\n\nlet msg = `📊 *XSG Weekly Tier Review*\\n`;\nmsg += `Duration: ${recalc.duration_seconds}s\\n\\n`;\n\nmsg += `*Tier Summary*\\n`;\nif (tiers.summary) {\n  Object.entries(tiers.summary).forEach(([tier, count]) => {\n    msg += `  ${tier}: ${count}\\n`;\n  });\n}\n\nmsg += `\\nNew T2: ${recalc.t2_count} | New T3: ${recalc.t3_count}\\n\\n`;\n\nmsg += `*T1 Accounts*\\n`;\nif (tiers.accounts) {\n  tiers.accounts\n    .filter(a => a.tier === 'tier1')\n    .forEach(a => {\n      const er = a.engagement_ratio ? a.engagement_ratio.toFixed(1) : '?';\n      msg += `  @${a.handle} — ${a.followers_count.toLocaleString()} followers, ER: ${er}\\n`;\n    });\n}\n\nmsg += `\\n_Review recommendations at CLI: python scripts/recommend_changes.py_`;\n\nreturn [{ json: { message: msg } }];"
+      },
+      "id": "format-message",
+      "name": "Format Tier Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "send-telegram",
+      "name": "Send Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1100, 300],
+      "credentials": {
+        "telegramApi": { "id": "telegram-bot", "name": "Telegram Bot" }
+      }
+    }
+  ],
+  "connections": {
+    "Sunday 8pm CT": { "main": [[{ "node": "Recalc Tiers", "type": "main", "index": 0 }]] },
+    "Recalc Tiers": { "main": [[{ "node": "Get Current Tiers", "type": "main", "index": 0 }]] },
+    "Get Current Tiers": { "main": [[{ "node": "Format Tier Summary", "type": "main", "index": 0 }]] },
+    "Format Tier Summary": { "main": [[{ "node": "Send Telegram", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "tags": [{ "name": "x-social-graph" }]
+}

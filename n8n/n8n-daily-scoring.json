@@ -1,0 +1,93 @@
+{
+  "name": "XSG Daily Engagement Scoring",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "cron-trigger",
+      "name": "Daily 8am CT",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8042/api/v1/scoring/run",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "days", "value": "3" },
+            { "name": "top_n", "value": "10" }
+          ]
+        },
+        "options": { "timeout": 120000 }
+      },
+      "id": "run-scoring",
+      "name": "Run Scoring",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:8042/api/v1/opportunities?limit=5"
+      },
+      "id": "get-opportunities",
+      "name": "Get Top Opportunities",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const scoring = $('Run Scoring').first().json;\nconst opps = $('Get Top Opportunities').first().json;\n\nlet msg = `📊 *XSG Daily Report*\\n`;\nmsg += `Tweets scored: ${scoring.tweets_scored}\\n`;\nmsg += `Lenses: ${scoring.lenses_run.join(', ')}\\n`;\nmsg += `Duration: ${scoring.duration_seconds}s\\n\\n`;\n\nif (opps.opportunities && opps.opportunities.length > 0) {\n  msg += `🎯 *Top Engagement Opportunities*\\n\\n`;\n  opps.opportunities.slice(0, 5).forEach((o, i) => {\n    const text = o.tweet_text.substring(0, 100);\n    msg += `${i+1}. @${o.handle} (${o.tier}) — Score: ${o.score.toFixed(1)}\\n`;\n    msg += `   ${text}...\\n`;\n    if (o.reason) msg += `   Why: ${o.reason}\\n`;\n    msg += `\\n`;\n  });\n} else {\n  msg += `No new engagement opportunities today.`;\n}\n\nreturn [{ json: { message: msg } }];"
+      },
+      "id": "format-message",
+      "name": "Format Telegram Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "send-telegram",
+      "name": "Send Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1100, 300],
+      "credentials": {
+        "telegramApi": { "id": "telegram-bot", "name": "Telegram Bot" }
+      }
+    }
+  ],
+  "connections": {
+    "Daily 8am CT": { "main": [[{ "node": "Run Scoring", "type": "main", "index": 0 }]] },
+    "Run Scoring": { "main": [[{ "node": "Get Top Opportunities", "type": "main", "index": 0 }]] },
+    "Get Top Opportunities": { "main": [[{ "node": "Format Telegram Message", "type": "main", "index": 0 }]] },
+    "Format Telegram Message": { "main": [[{ "node": "Send Telegram", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "tags": [{ "name": "x-social-graph" }]
+}
