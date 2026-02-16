@@ -19,8 +19,6 @@ import argparse
 import json
 import os
 import subprocess
-import sys
-from pathlib import Path
 
 
 from orbit_x.db.models import get_db_path, init_db, start_scan, finish_scan

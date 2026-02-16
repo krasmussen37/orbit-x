@@ -9,6 +9,7 @@ from typing import Any
 import yaml
 
 DEFAULT_CONFIG_FILENAME = "config.yaml"
+DEFAULT_CONFIG_TEMPLATE_PATH = Path(__file__).with_name("config.default.yaml")
 DEFAULT_API_KEYS_ENV_VARS = {
     "socialdata": "SOCIALDATA_KEY",
     "x_bearer": "X_BEARER_TOKEN",
@@ -37,11 +38,24 @@ def build_default_config(home: str | Path | None = None) -> dict[str, Any]:
     """Build default config values for the given runtime home."""
     runtime_home = resolve_orbit_x_home(home)
     data_dir = runtime_home / "data"
+    template = {}
+    if DEFAULT_CONFIG_TEMPLATE_PATH.exists():
+        loaded = yaml.safe_load(DEFAULT_CONFIG_TEMPLATE_PATH.read_text(encoding="utf-8")) or {}
+        if isinstance(loaded, dict):
+            template = loaded
+
+    template_api_keys = template.get("api_keys_env_vars")
+    if not isinstance(template_api_keys, dict):
+        template_api_keys = {}
+
+    api_key_vars = dict(DEFAULT_API_KEYS_ENV_VARS)
+    api_key_vars.update({str(k): str(v) for k, v in template_api_keys.items()})
+
     return {
         "db_path": str(data_dir / "social_graph.db"),
         "log_dir": str(runtime_home / "logs"),
         "cache_dir": str(runtime_home / "cache"),
-        "api_keys_env_vars": dict(DEFAULT_API_KEYS_ENV_VARS),
+        "api_keys_env_vars": api_key_vars,
     }
 
 

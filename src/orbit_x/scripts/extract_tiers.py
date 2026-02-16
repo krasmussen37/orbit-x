@@ -11,8 +11,6 @@ Usage:
 """
 
 import argparse
-import sys
-from pathlib import Path
 
 
 from orbit_x.db.models import get_db_path, init_db, upsert_account

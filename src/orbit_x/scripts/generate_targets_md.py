@@ -14,19 +14,17 @@ Usage:
 
 import argparse
 import os
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-
-ORBIT_X_HOME = Path(os.environ.get("ORBIT_X_HOME", str(Path.home() / ".orbit-x")))
+from orbit_x.config import get_data_dir
 
 from orbit_x.db.models import get_db_path, init_db
 
 DEFAULT_OUTPUT = Path(
     os.environ.get(
         "ORBIT_X_TARGETS_MD",
-        str(ORBIT_X_HOME / "data" / "ENGAGEMENT_TARGETS.md"),
+        str(get_data_dir() / "ENGAGEMENT_TARGETS.md"),
     )
 ).expanduser()
 

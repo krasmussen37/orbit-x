@@ -2,6 +2,7 @@
 """X Social Graph Engine v2 — CLI entry point.
 
 Subcommands:
+    init        Initialize ~/.orbit-x runtime, config, and database
     ingest      Fetch T1 timelines via SocialData
     seed        Seed T1 accounts from the master handle list
     score       Run tier scoring algorithm on accounts
@@ -15,7 +16,13 @@ import argparse
 import sys
 from pathlib import Path
 
-
+from orbit_x.config import (
+    build_default_config,
+    get_config_path,
+    load_config,
+    resolve_orbit_x_home,
+    write_config,
+)
 from orbit_x.db.models import get_db_path, init_db
 
 
@@ -250,7 +257,7 @@ def cmd_status(args):
     db_path = get_db_path()
     if not db_path.exists():
         print(f"Database not found at {db_path}")
-        print("Run 'main.py seed' first to initialize.")
+        print("Run 'orbit-x init' then 'orbit-x seed' first.")
         return
 
     conn = init_db(db_path)
@@ -293,12 +300,48 @@ def cmd_status(args):
         conn.close()
 
 
+def cmd_init(args):
+    """Initialize the orbit-x runtime directories, config, and database."""
+    runtime_home = resolve_orbit_x_home(args.home)
+    config_path = get_config_path(runtime_home)
+    default_config = build_default_config(runtime_home)
+
+    config_created = False
+    if args.force or not config_path.exists():
+        write_config(default_config, config_path=config_path, overwrite=args.force)
+        config_created = True
+
+    cfg = load_config(config_path)
+    db_path = Path(cfg["db_path"]).expanduser()
+    log_dir = Path(cfg["log_dir"]).expanduser()
+    cache_dir = Path(cfg["cache_dir"]).expanduser()
+    data_dir = db_path.parent
+
+    for directory in (runtime_home, data_dir, log_dir, cache_dir):
+        directory.mkdir(parents=True, exist_ok=True)
+
+    conn = init_db(db_path)
+    conn.close()
+
+    print(f"Initialized orbit-x runtime at {runtime_home}")
+    print(f"Config: {config_path} ({'created' if config_created else 'kept'})")
+    print(f"Database: {db_path}")
+    print(f"Logs: {log_dir}")
+    print(f"Cache: {cache_dir}")
+
+
 def main():
     parser = argparse.ArgumentParser(
-        prog="xsg",
-        description="X Social Graph Engine v2",
+        prog="orbit-x",
+        description="orbit-x social graph engine",
     )
     sub = parser.add_subparsers(dest="command", help="Available commands")
+
+    # init
+    p_init = sub.add_parser("init", help="Initialize runtime config and database")
+    p_init.add_argument("--home", type=Path, help="Override runtime home directory")
+    p_init.add_argument("--force", action="store_true", help="Overwrite existing config.yaml")
+    p_init.set_defaults(func=cmd_init)
 
     # ingest
     p_ingest = sub.add_parser("ingest", help="Fetch T1 timelines via SocialData")
@@ -405,9 +448,10 @@ def main():
         parser.print_help()
         return
 
-    # Auto-init DB on first run
-    db_path = get_db_path()
-    init_db(db_path)
+    # Auto-init DB for non-init commands.
+    if args.command != "init":
+        db_path = get_db_path()
+        init_db(db_path)
 
     args.func(args)
 

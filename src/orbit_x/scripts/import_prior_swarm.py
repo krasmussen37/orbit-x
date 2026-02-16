@@ -9,15 +9,11 @@ Usage:
 """
 
 import json
-import sys
-from pathlib import Path
 
-
+from orbit_x.config import get_data_dir
 from orbit_x.db.models import get_db_path, init_db, upsert_account, insert_edge
 
-import os
-_ORBIT_X_HOME = Path(os.environ.get("ORBIT_X_HOME", str(Path.home() / ".orbit-x")))
-A4_PATH = _ORBIT_X_HOME / "data" / "graph-a4-structured-dataset.json"
+A4_PATH = get_data_dir() / "graph-a4-structured-dataset.json"
 
 
 def main():

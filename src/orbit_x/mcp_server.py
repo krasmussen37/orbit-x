@@ -13,12 +13,6 @@ Tools:
 Usage:
     python src/mcp_server.py
 """
-
-import sys
-from pathlib import Path
-
-# Add package root to path for imports
-
 from fastmcp import FastMCP
 from orbit_x.db.models import (
     get_db_path,

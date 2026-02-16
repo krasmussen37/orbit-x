@@ -97,7 +97,7 @@ skills/
             MCP Server
 ```
 
-The database is SQLite with WAL mode enabled for concurrent reads during writes. Override the default path with the `XSG_DB_PATH` environment variable.
+The database is SQLite with WAL mode enabled for concurrent reads during writes. Runtime paths are loaded from `~/.orbit-x/config.yaml` (or `$ORBIT_X_HOME/config.yaml`), with optional env override via `ORBIT_X_DB_PATH`.
 
 ---
 
@@ -113,6 +113,16 @@ The database is SQLite with WAL mode enabled for concurrent reads during writes.
 pip install requests fastapi uvicorn pydantic python-json-logger fastmcp
 ```
 
+### Quick Start
+
+```bash
+pip install -e .
+orbit-x init
+orbit-x seed
+orbit-x ingest
+orbit-x score
+```
+
 ### Environment Variables
 
 Set via environment or BWS (Bitwarden Secrets Manager):
@@ -126,7 +136,7 @@ Set via environment or BWS (Bitwarden Secrets Manager):
 | `X_CLIENT_SECRET` | For OAuth | X OAuth 2.0 client secret |
 | `TELEGRAM_BOT_TOKEN` | For notifications | Telegram bot token |
 | `TELEGRAM_CHAT_ID` | For notifications | Telegram chat ID for reports |
-| `XSG_DB_PATH` | No | Override default database path (`db/social_graph.db`) |
+| `ORBIT_X_DB_PATH` / `XSG_DB_PATH` | No | Override configured DB path from `config.yaml` |
 | `XSG_LOG_LEVEL` | No | Log level: DEBUG, INFO (default), WARNING, ERROR |
 
 API keys are resolved at runtime. The SocialData key can also be fetched from BWS automatically if the `bws` CLI is available.
@@ -135,14 +145,14 @@ API keys are resolved at runtime. The SocialData key can also be fetched from BW
 
 ## CLI Reference
 
-All commands are run via `python3 main.py <command>`.
+All commands are run via `orbit-x <command>`.
 
 ### seed
 
 Initialize T1 accounts from the master handle list hardcoded in `ingest_timelines.py`.
 
 ```bash
-python3 main.py seed
+orbit-x seed
 ```
 
 No arguments. Inserts ~30 T1 accounts into the database with `tier=tier1`.
@@ -152,9 +162,9 @@ No arguments. Inserts ~30 T1 accounts into the database with `tier=tier1`.
 Fetch T1 timelines via SocialData API. Handles incremental sync (uses `since_id` per account), pagination, and automatic edge extraction from replies/quotes/retweets/mentions.
 
 ```bash
-python3 main.py ingest                    # all T1 accounts, 5 pages each
-python3 main.py ingest --handle karpathy  # single account
-python3 main.py ingest --max-pages 3      # limit pagination depth
+orbit-x ingest                    # all T1 accounts, 5 pages each
+orbit-x ingest --handle karpathy  # single account
+orbit-x ingest --max-pages 3      # limit pagination depth
 ```
 
 | Argument | Default | Description |
@@ -167,9 +177,9 @@ python3 main.py ingest --max-pages 3      # limit pagination depth
 Fetch full profile data (bio, follower counts) for accounts that were created as stubs during edge extraction.
 
 ```bash
-python3 main.py profiles                  # all stub accounts, up to 200
-python3 main.py profiles --tier tier2     # only T2 stubs
-python3 main.py profiles --limit 50       # cap at 50 API calls
+orbit-x profiles                  # all stub accounts, up to 200
+orbit-x profiles --tier tier2     # only T2 stubs
+orbit-x profiles --limit 50       # cap at 50 API calls
 ```
 
 | Argument | Default | Description |
@@ -182,10 +192,10 @@ python3 main.py profiles --limit 50       # cap at 50 API calls
 Enrich tweets with X API v2 metrics (impressions, bookmarks). Requires `X_BEARER_TOKEN`.
 
 ```bash
-python3 main.py enrich                    # up to 1000 unenriched tweets
-python3 main.py enrich --handle simonw    # single account's tweets
-python3 main.py enrich --limit 500        # cap enrichment batch
-python3 main.py enrich --force            # re-enrich already-enriched tweets
+orbit-x enrich                    # up to 1000 unenriched tweets
+orbit-x enrich --handle simonw    # single account's tweets
+orbit-x enrich --limit 500        # cap enrichment batch
+orbit-x enrich --force            # re-enrich already-enriched tweets
 ```
 
 | Argument | Default | Description |
@@ -199,9 +209,9 @@ python3 main.py enrich --force            # re-enrich already-enriched tweets
 Ingest user voice data -- Kyle's articles (from filesystem) and tweets (from SocialData). This is the reference corpus that the four-lens scorer matches against.
 
 ```bash
-python3 main.py voice                     # both articles and tweets
-python3 main.py voice --articles-only     # only articles
-python3 main.py voice --tweets-only       # only tweets
+orbit-x voice                     # both articles and tweets
+orbit-x voice --articles-only     # only articles
+orbit-x voice --tweets-only       # only tweets
 ```
 
 | Argument | Default | Description |
@@ -214,10 +224,10 @@ python3 main.py voice --tweets-only       # only tweets
 Run the tier scoring algorithm on accounts. Computes a 0-100 composite score from four weighted factors and assigns a tier.
 
 ```bash
-python3 main.py score --all               # score all accounts
-python3 main.py score --handle karpathy   # score single account
-python3 main.py score --tier tier2        # score only T2 accounts
-python3 main.py score -v                  # verbose factor breakdown
+orbit-x score --all               # score all accounts
+orbit-x score --handle karpathy   # score single account
+orbit-x score --tier tier2        # score only T2 accounts
+orbit-x score -v                  # verbose factor breakdown
 ```
 
 | Argument | Default | Description |
@@ -232,10 +242,10 @@ python3 main.py score -v                  # verbose factor breakdown
 Extract T2/T3 accounts from the engagement graph. Scans edges to find accounts that frequently interact with T1 (for T2) or T2 (for T3), filtered by follower range and niche relevance.
 
 ```bash
-python3 main.py tiers                     # extract T2 only
-python3 main.py tiers --include-t3        # also extract T3
-python3 main.py tiers --min-edges 3       # require 3+ interactions
-python3 main.py tiers -v                  # verbose output
+orbit-x tiers                     # extract T2 only
+orbit-x tiers --include-t3        # also extract T3
+orbit-x tiers --min-edges 3       # require 3+ interactions
+orbit-x tiers -v                  # verbose output
 ```
 
 | Argument | Default | Description |
@@ -249,11 +259,11 @@ python3 main.py tiers -v                  # verbose output
 Run the four-lens content scoring engine against recent tweets.
 
 ```bash
-python3 main.py lenses                    # all four lenses, last 14 days
-python3 main.py lenses --lens corpus      # single lens
-python3 main.py lenses --days 7           # tweets from last 7 days
-python3 main.py lenses --top 20           # return top 20 per lens
-python3 main.py lenses -v                 # verbose scoring output
+orbit-x lenses                    # all four lenses, last 14 days
+orbit-x lenses --lens corpus      # single lens
+orbit-x lenses --days 7           # tweets from last 7 days
+orbit-x lenses --top 20           # return top 20 per lens
+orbit-x lenses -v                 # verbose scoring output
 ```
 
 | Argument | Default | Description |
@@ -268,10 +278,10 @@ python3 main.py lenses -v                 # verbose scoring output
 Recompute T2/T3 tiers after changes to the T1 list. Runs a full cascade: re-score affected accounts, re-extract tiers, update downstream scores.
 
 ```bash
-python3 main.py recompute --added handle1 handle2    # handles added to T1
-python3 main.py recompute --removed handle3           # handles removed from T1
-python3 main.py recompute --force                     # full cascade regardless
-python3 main.py recompute -v                          # verbose
+orbit-x recompute --added handle1 handle2    # handles added to T1
+orbit-x recompute --removed handle3           # handles removed from T1
+orbit-x recompute --force                     # full cascade regardless
+orbit-x recompute -v                          # verbose
 ```
 
 | Argument | Default | Description |
@@ -286,8 +296,8 @@ python3 main.py recompute -v                          # verbose
 Display pending engagement opportunities ranked by score.
 
 ```bash
-python3 main.py opportunities             # top 20
-python3 main.py opportunities --limit 5   # top 5
+orbit-x opportunities             # top 20
+orbit-x opportunities --limit 5   # top 5
 ```
 
 | Argument | Default | Description |
@@ -299,10 +309,10 @@ python3 main.py opportunities --limit 5   # top 5
 Generate a scored report across all lenses or a single lens. Can output in CLI format or Telegram-ready markdown.
 
 ```bash
-python3 main.py report                    # all lenses, top 10
-python3 main.py report --lens corpus      # single lens
-python3 main.py report --limit 20         # top 20 per lens
-python3 main.py report --telegram         # Telegram-formatted output
+orbit-x report                    # all lenses, top 10
+orbit-x report --lens corpus      # single lens
+orbit-x report --limit 20         # top 20 per lens
+orbit-x report --telegram         # Telegram-formatted output
 ```
 
 | Argument | Default | Description |
@@ -316,10 +326,10 @@ python3 main.py report --telegram         # Telegram-formatted output
 Enrich top engagement opportunities with Grok semantic context via xAI API. Generates reply angles, broader context analysis, and risk assessment.
 
 ```bash
-python3 main.py grok-enrich               # top 10, all scores
-python3 main.py grok-enrich --top 5       # top 5 only
-python3 main.py grok-enrich --min-score 30 # only score >= 30
-python3 main.py grok-enrich --dry-run     # preview without API calls
+orbit-x grok-enrich               # top 10, all scores
+orbit-x grok-enrich --top 5       # top 5 only
+orbit-x grok-enrich --min-score 30 # only score >= 30
+orbit-x grok-enrich --dry-run     # preview without API calls
 ```
 
 | Argument | Default | Description |
@@ -333,10 +343,10 @@ python3 main.py grok-enrich --dry-run     # preview without API calls
 Send engagement opportunities to Telegram.
 
 ```bash
-python3 main.py notify                    # top 10 opportunities
-python3 main.py notify --top 5            # top 5
-python3 main.py notify --full-report      # include full scoring report
-python3 main.py notify --dry-run          # preview message without sending
+orbit-x notify                    # top 10 opportunities
+orbit-x notify --top 5            # top 5
+orbit-x notify --full-report      # include full scoring report
+orbit-x notify --dry-run          # preview message without sending
 ```
 
 | Argument | Default | Description |
@@ -350,9 +360,9 @@ python3 main.py notify --dry-run          # preview message without sending
 Generate `ENGAGEMENT_TARGETS.md` -- a human-readable document with prioritized engagement targets and suggested approaches.
 
 ```bash
-python3 main.py targets                   # default output path
-python3 main.py targets --output /tmp/targets.md
-python3 main.py targets --dry-run         # preview without writing file
+orbit-x targets                   # default output path
+orbit-x targets --output /tmp/targets.md
+orbit-x targets --dry-run         # preview without writing file
 ```
 
 | Argument | Default | Description |
@@ -372,7 +382,7 @@ Run the full pipeline end-to-end in sequence:
 6. Run four-lens scoring (14 days, top 10)
 
 ```bash
-python3 main.py full
+orbit-x full
 ```
 
 No arguments.
@@ -382,7 +392,7 @@ No arguments.
 Show database statistics: account counts by tier, tweet/edge/score totals, and last scan info.
 
 ```bash
-python3 main.py status
+orbit-x status
 ```
 
 No arguments.
@@ -828,34 +838,34 @@ cd ~/dev/orbit-x
 export SOCIALDATA_API_KEY="your-key"
 
 # 2. Seed T1 accounts into the database
-python3 main.py seed
+orbit-x seed
 
 # 3. Ingest T1 timelines (first run fetches up to 5 pages each)
-python3 main.py ingest
+orbit-x ingest
 
 # 4. Fetch profiles for accounts discovered in edges
-python3 main.py profiles
+orbit-x profiles
 
 # 5. Score all accounts and extract T2/T3
-python3 main.py score --all
-python3 main.py tiers --include-t3
+orbit-x score --all
+orbit-x tiers --include-t3
 
 # 6. Ingest Kyle's articles and tweets
-python3 main.py voice
+orbit-x voice
 
 # 7. Run four-lens scoring
-python3 main.py lenses
+orbit-x lenses
 
 # 8. Check results
-python3 main.py status
-python3 main.py report
-python3 main.py opportunities
+orbit-x status
+orbit-x report
+orbit-x opportunities
 ```
 
 Or run everything at once:
 
 ```bash
-python3 main.py full
+orbit-x full
 ```
 
 ### Ongoing daily use
@@ -864,40 +874,40 @@ The cron jobs handle automated ingestion and scoring. To manually check results:
 
 ```bash
 # View latest engagement opportunities
-python3 main.py opportunities --limit 10
+orbit-x opportunities --limit 10
 
 # View scoring report
-python3 main.py report
+orbit-x report
 
 # Send to Telegram
-python3 main.py notify --top 5
+orbit-x notify --top 5
 
 # Enrich top opportunities with Grok context
-python3 main.py grok-enrich --top 5 --dry-run   # preview first
-python3 main.py grok-enrich --top 5              # then enrich
+orbit-x grok-enrich --top 5 --dry-run   # preview first
+orbit-x grok-enrich --top 5              # then enrich
 ```
 
 ### When changing T1 accounts
 
 ```bash
 # After adding/removing handles from the T1 list
-python3 main.py recompute --added newhandle1 newhandle2 --force -v
+orbit-x recompute --added newhandle1 newhandle2 --force -v
 
 # Regenerate targets document
-python3 main.py targets
+orbit-x targets
 ```
 
 ### Weekly review
 
 ```bash
 # Recompute all tiers with full cascade
-python3 main.py recompute --force -v
+orbit-x recompute --force -v
 
 # Check graph health
-python3 main.py status
+orbit-x status
 
 # Generate updated engagement targets
-python3 main.py targets
+orbit-x targets
 ```
 
 ---

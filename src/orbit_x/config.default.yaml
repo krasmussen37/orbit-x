@@ -1,0 +1,9 @@
+db_path: ~/.orbit-x/data/social_graph.db
+log_dir: ~/.orbit-x/logs
+cache_dir: ~/.orbit-x/cache
+api_keys_env_vars:
+  socialdata: SOCIALDATA_KEY
+  x_bearer: X_BEARER_TOKEN
+  xai: XAI_API_KEY
+  telegram_bot_token: TELEGRAM_BOT_TOKEN
+  telegram_chat_id: TELEGRAM_CHAT_ID

@@ -24,7 +24,6 @@ import collections
 import json
 import math
 import re
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 

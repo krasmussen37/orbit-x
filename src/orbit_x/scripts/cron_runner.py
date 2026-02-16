@@ -18,15 +18,15 @@ Crontab (add via: crontab -e):
 """
 
 import json
-import os
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from orbit_x.config import load_config
 
-ORBIT_X_HOME = Path(os.environ.get("ORBIT_X_HOME", str(Path.home() / ".orbit-x")))
-LOG_FILE = ORBIT_X_HOME / "data" / "cron.log"
+_RUNTIME_CONFIG = load_config()
+LOG_FILE = Path(_RUNTIME_CONFIG["log_dir"]) / "cron.log"
 
 
 def log(msg: str):
@@ -51,7 +51,7 @@ def run_ingest():
         ).fetchone()["c"]
 
         if t1_count == 0:
-            log("No T1 accounts found. Run 'python main.py seed' first.")
+            log("No T1 accounts found. Run 'orbit-x seed' first.")
             return False
 
         log(f"Found {t1_count} T1 accounts")
@@ -138,8 +138,8 @@ def main():
         print(__doc__)
         return
 
-    # Ensure data directory exists for logs
-    (ORBIT_X_HOME / "data").mkdir(exist_ok=True)
+    # Ensure runtime log directory exists.
+    LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
 
     mode = sys.argv[1]
 

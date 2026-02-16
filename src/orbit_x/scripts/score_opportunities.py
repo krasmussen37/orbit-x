@@ -20,9 +20,7 @@ Usage:
 import argparse
 import json
 import math
-import sys
 from datetime import datetime, timezone
-from pathlib import Path
 
 
 from orbit_x.db.models import get_db_path, init_db, insert_opportunity

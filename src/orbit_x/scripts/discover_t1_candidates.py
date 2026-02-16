@@ -5,7 +5,7 @@ This script performs query-driven account discovery for the social graph project
 It uses X recent-search as an `x_search` fallback when Grok/xAI credentials are
 not available in the environment.
 
-Output: markdown report at $ORBIT_X_HOME/outputs/t1-candidates.md
+Output: markdown report at <runtime-data>/outputs/t1-candidates.md
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from pathlib import Path
 
 import requests
 
+from orbit_x.config import get_data_dir
 
 CONSUMER_KEY = os.environ.get("X_CONSUMER_KEY", "")
 CONSUMER_SECRET_BWS_ID = "d62cdd29-cd23-4c94-ba82-b3e100f2dd6f"
@@ -319,7 +320,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Discover missing T1 candidates from X search")
     parser.add_argument(
         "--output",
-        default=str(Path(os.environ.get("ORBIT_X_HOME", Path.home() / ".orbit-x")) / "outputs" / "t1-candidates.md"),
+        default=str(get_data_dir() / "outputs" / "t1-candidates.md"),
         help="Output markdown path",
     )
     parser.add_argument(

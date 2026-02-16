@@ -16,9 +16,7 @@ Usage:
 import argparse
 import json
 import math
-import sys
 from datetime import datetime, timezone, timedelta
-from pathlib import Path
 
 
 from orbit_x.db.models import (
