@@ -8,6 +8,8 @@ orbit-x is a social graph engine for X/Twitter. It ingests timelines, builds an 
 
 ## Level 2: Non-negotiables
 
+- **NEVER `git push`** — All commits stay local. Only the human pushes to remote.
+- **NEVER force-push, rebase remote, or delete branches** — Local commits only.
 - **No hardcoded paths** — `grep -rn '/home/' src/` must return zero hits
 - **Runtime outside repo** — All state lives in `~/.orbit-x/` (override: `ORBIT_X_HOME`)
 - **Schema in repo, data in runtime** — `db/schema.sql` tracked; `.db` files are runtime-only
